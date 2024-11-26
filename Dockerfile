@@ -7,6 +7,9 @@ COPY . .
 # Installing requirements
 RUN pip install -r requirements.txt
 
+# Installing m1_utilities as an editable package
+RUN pip install -e .
+
 # Start the Jupyter notebooks on port 8888
 WORKDIR /m1/notebooks
 CMD ["jupyter", "notebook", "--port=8888", "--no-browser", "--ip=0.0.0.0", \
