@@ -94,6 +94,19 @@ def create_mnist_pairs(images, labels):
     return sum_images, sum_labels
 
 
+def one_hot_encode(labels, num_classes):
+    """One-hot encodes a list of array of integer labels."""
+
+    # Create a zero matrix of shape (number of labels, num_classes)
+    one_hot = np.zeros((labels.shape[0], num_classes))
+
+    # Set the appropriate indices to 1
+    one_hot[np.arange(labels.shape[0]), labels] = 1
+
+    return one_hot
+
+
+# Primary function
 def load_mnist_pair_data(ratio, rand_seed):
     """
     Creates dataset of MNIST pairs with labels equal to the sum of the two numbers
@@ -121,6 +134,12 @@ def load_mnist_pair_data(ratio, rand_seed):
     # Generating pairs of MNIST images with labels equalling the sum of the pairs
     x2_train, y2_train = create_mnist_pairs(x_train, y_train)
     x2_val, y2_val = create_mnist_pairs(x_val, y_val)
-    x2_test, x2_test = create_mnist_pairs(x_test, y_test)
+    x2_test, y2_test = create_mnist_pairs(x_test, y_test)
 
-    return (x2_train, y2_train), (x2_val, y2_val), (x2_test, x2_test)
+    # One-hot encoding the labels
+    NUM_CLASSES = 19
+    y2_train = one_hot_encode(y2_train, NUM_CLASSES)
+    y2_val = one_hot_encode(y2_val, NUM_CLASSES)
+    y2_test = one_hot_encode(y2_test, NUM_CLASSES)
+
+    return (x2_train, y2_train), (x2_val, y2_val), (x2_test, y2_test)

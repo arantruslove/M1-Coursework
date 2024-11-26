@@ -1,1 +1,1 @@
-from m1_utilities.pair_generation import create_mnist_pairs, load_mnist_pair_data
+from m1_utilities.pair_generation import load_mnist_pair_data
