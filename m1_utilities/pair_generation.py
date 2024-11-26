@@ -1,21 +1,66 @@
+"""Task 1: Constructing dataset for MNIST pairs."""
+
 import numpy as np
+from keras.datasets import mnist
 
 
-def create_mnist_pairs(images, labels, n_images_per_class, rand_seed):
+# Utility functions
+def load_mnist_all():
+    """
+    Loads all of the MNIST dataset rather than returning the training
+    and test datasets separately.
+    """
+    (x_train, y_train), (x_test, y_test) = mnist.load_data()
+    x_all = np.concatenate((x_train, x_test))
+    y_all = np.concatenate((y_train, y_test))
+    return x_all, y_all
+
+
+def divide_and_distribute(number, divisor):
+    """
+    Divides a number into a list of length divisor ensuring that the sum of the list
+    matches the divisor.
+    """
+    if divisor <= 0:
+        return "Error: Divisor must be greater than 0"
+
+    quotient, remainder = divmod(number, divisor)
+    result_list = [quotient] * divisor
+
+    # Distribute the remainder across the list, one by one until exhausted
+    for i in range(remainder):
+        result_list[i] += 1
+
+    return result_list
+
+
+def shuffle(images, labels):
+    """
+    Shuffles images and labels while ensuring that the images and labels match up.
+    """
+    shuffled_indices = np.random.permutation(len(images))
+    images_shuffled = images[shuffled_indices]
+    labels_shuffled = labels[shuffled_indices]
+    return images_shuffled, labels_shuffled
+
+
+def create_mnist_pairs(images, labels):
     """
     Creates a dataset of MNIST image pairs and labels representing the sum of the images.
     Generates an equal number of images per class (0-18).
     Enforces unique image pairs but may have identical half-images between different image pairs.
     """
-    np.random.seed(rand_seed)
     N_MNIST_CLASSES = 10  # (0-9)
     N_SUM_CLASSES = 19  # (0-18)
 
+    # Determine the number of images for each class
+    n_images_per_class = divide_and_distribute(len(images), N_SUM_CLASSES)
+
     sum_images, sum_labels = [], []
-    for target in range(N_SUM_CLASSES):
+    for target, n_images in enumerate(n_images_per_class):
         prev_indices = set()
         count = 0
-        while count < n_images_per_class:
+        while count < n_images:
             # Obtaining the first label and image of the pair
             min_label = max(0, target - N_MNIST_CLASSES + 1)
             max_label = min(target, N_MNIST_CLASSES - 1)
@@ -43,4 +88,39 @@ def create_mnist_pairs(images, labels, n_images_per_class, rand_seed):
             prev_indices.add((index_1, index_2))
             count += 1
 
-    return np.array(sum_images), np.array(sum_labels)
+    # Shuffle images and labels and return
+    sum_images, sum_labels = np.array(sum_images), np.array(sum_labels)
+    sum_images, sum_labels = shuffle(sum_images, sum_labels)
+    return sum_images, sum_labels
+
+
+def load_mnist_pair_data(ratio, rand_seed):
+    """
+    Creates dataset of MNIST pairs with labels equal to the sum of the two numbers
+    contained in each image.
+
+    Returns training, validation, and test datasets.
+    """
+    np.random.seed(rand_seed)
+
+    # Fetch the MNIST dataset
+    images, labels = load_mnist_all()
+
+    # Shuffle the dataset
+    images, labels = shuffle(images, labels)
+
+    # Splitting images and labels
+    ratio_sum = sum(ratio)
+    n_train = round((ratio[0] / ratio_sum) * len(images))
+    n_val = round((ratio[1] / ratio_sum) * len(images))
+
+    x_train, y_train = images[:n_train], labels[:n_train]
+    x_val, y_val = images[n_train : n_train + n_val], labels[n_train : n_train + n_val]
+    x_test, y_test = images[n_train + n_val :], labels[n_train + n_val :]
+
+    # Generating pairs of MNIST images with labels equalling the sum of the pairs
+    x2_train, y2_train = create_mnist_pairs(x_train, y_train)
+    x2_val, y2_val = create_mnist_pairs(x_val, y_val)
+    x2_test, x2_test = create_mnist_pairs(x_test, y_test)
+
+    return (x2_train, y2_train), (x2_val, y2_val), (x2_test, x2_test)
