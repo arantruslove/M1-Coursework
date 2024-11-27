@@ -107,7 +107,7 @@ def one_hot_encode(labels, num_classes):
 
 
 # Primary function
-def load_mnist_pair_data(ratio, rand_seed):
+def load_mnist_pair_data(ratio, rand_seed, encode_labels=False):
     """
     Creates dataset of MNIST pairs with labels equal to the sum of the two numbers
     contained in each image.
@@ -136,10 +136,11 @@ def load_mnist_pair_data(ratio, rand_seed):
     x2_val, y2_val = create_mnist_pairs(x_val, y_val)
     x2_test, y2_test = create_mnist_pairs(x_test, y_test)
 
-    # One-hot encoding the labels
-    NUM_CLASSES = 19
-    y2_train = one_hot_encode(y2_train, NUM_CLASSES)
-    y2_val = one_hot_encode(y2_val, NUM_CLASSES)
-    y2_test = one_hot_encode(y2_test, NUM_CLASSES)
+    if encode_labels:
+        # One-hot encoding the labels
+        NUM_CLASSES = 19
+        y2_train = one_hot_encode(y2_train, NUM_CLASSES)
+        y2_val = one_hot_encode(y2_val, NUM_CLASSES)
+        y2_test = one_hot_encode(y2_test, NUM_CLASSES)
 
     return (x2_train, y2_train), (x2_val, y2_val), (x2_test, y2_test)
