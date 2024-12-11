@@ -44,7 +44,7 @@ def shuffle(images, labels):
     return images_shuffled, labels_shuffled
 
 
-def create_mnist_pairs(images, labels):
+def create_mnist_pairs(images, labels, return_individual_images=False):
     """
     Creates a dataset of MNIST image pairs and labels representing the sum of the images.
     Generates an equal number of images per class (0-18).
@@ -57,6 +57,8 @@ def create_mnist_pairs(images, labels):
     n_images_per_class = divide_and_distribute(len(images), N_SUM_CLASSES)
 
     sum_images, sum_labels = [], []
+    images_1, images_2 = [], []
+    labels_1, labels_2 = [], []
     for target, n_images in enumerate(n_images_per_class):
         prev_indices = set()
         count = 0
@@ -83,14 +85,35 @@ def create_mnist_pairs(images, labels):
             if (index_1, index_2) in prev_indices:
                 continue
 
+            # Appending to the sum list
             sum_images.append(sum_image)
             sum_labels.append(sum_label)
+
+            # Appending to the individual lists
+            images_1.append(image_1)
+            images_2.append(image_2)
+            labels_1.append(label_1)
+            labels_2.append(label_2)
+
+            # Track image indices
             prev_indices.add((index_1, index_2))
             count += 1
 
     # Shuffle images and labels and return
+    images_1, images_2 = np.array(images_1), np.array(images_2)
+    labels_1, labels_2 = np.array(labels_1), np.array(labels_2)
     sum_images, sum_labels = np.array(sum_images), np.array(sum_labels)
-    sum_images, sum_labels = shuffle(sum_images, sum_labels)
+
+    shuffled_indices = np.random.permutation(len(sum_images))
+    images_1 = images_1[shuffled_indices]
+    images_2 = images_2[shuffled_indices]
+    labels_1 = labels_1[shuffled_indices]
+    labels_2 = labels_2[shuffled_indices]
+    sum_images = sum_images[shuffled_indices]
+    sum_labels = sum_labels[shuffled_indices]
+
+    if return_individual_images:
+        return sum_images, sum_labels, images_1, labels_1, images_2, labels_2
     return sum_images, sum_labels
 
 
