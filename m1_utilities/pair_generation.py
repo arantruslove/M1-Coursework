@@ -107,7 +107,7 @@ def one_hot_encode(labels, num_classes):
 
 
 # Primary function
-def load_mnist_pair_data(ratio, rand_seed, encode_labels=False):
+def load_mnist_pair_data(ratio, rand_seed, normalise=True, encode_labels=False):
     """
     Creates dataset of MNIST pairs with labels equal to the sum of the two numbers
     contained in each image.
@@ -118,6 +118,8 @@ def load_mnist_pair_data(ratio, rand_seed, encode_labels=False):
 
     # Fetch the MNIST dataset
     images, labels = load_mnist_all()
+    if normalise:
+        images = images / 255.0
 
     # Shuffle the dataset
     images, labels = shuffle(images, labels)
